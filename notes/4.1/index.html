@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MidnightBSD 4.1 Release Notes</title>
+    <link rel="shortcut icon" href="/favicon.ico">
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+		<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="stylesheet" type="text/css" href="../../css/essence.css">
+    <style type="text/css" media="all">
+        #text ul li {
+            font-size: 11pt;
+            margin-bottom: 5px;
+        }
+
+        .update h4 {
+            color: #15a9ed;
+            text-align: center;
+            padding-top: 0.4em;
+            margin-bottom: 0;
+            display: block;
+        }
+
+        #list ul {
+            margin-left: 2em;
+            padding-left: 1em;
+            list-style-position: inside;
+        }
+    </style>
+    <link rel="canonical" href="https://www.midnightbsd.org/notes/4.1/">
+</head>
+
+<body>
+<div id="globe">
+    <div id="header"><h1 title="MidnightBSD Home"><a href="../../" title="MidnightBSD Home">MidnightBSD: The BSD For
+        Everyone</a></h1></div>
+    <!--#include virtual="/menu.html"-->
+    <div class="clear"></div>
+    <div id="text">
+        <h2 class="icon"><img src="../../images/oxygen/notes32.png" alt="Release Notes icon"/> MidnightBSD Release Notes
+        </h2>
+        <div class="devupdate fleft">
+            <h4>Late breaking information:</h4>
+            <blockquote>
+                (none yet)
+            </blockquote>
+            <h4>Previous Release Notes</h4>
+            <ul>
+                <li><a href="../0.1/index.html">0.1-RELEASE</a></li>
+                <li><a href="../0.1.1/index.html">0.1.1-RELEASE</a></li>
+                <li><a href="../0.2/index.html">0.2.1-RELEASE</a></li>
+                <li><a href="../0.3/index.html">0.3-RELEASE</a></li>
+                <li><a href="../0.4/index.html">0.4-RELEASE</a></li>
+                <li><a href="../0.5/index.html">0.5-RELEASE</a></li>
+                <li><a href="../0.6/index.html">0.6-RELEASE</a></li>
+                <li><a href="../0.7/index.html">0.7-RELEASE</a></li>
+                <li><a href="../0.8/index.html">0.8-RELEASE</a></li>
+                <li><a href="../1.0/index.html">1.0-RELEASE</a></li>
+                <li><a href="../1.1/index.html">1.1-RELEASE</a></li>
+                <li><a href="../1.2/index.html">1.2-RELEASE</a></li>
+                <li><a href="../2.0/index.html">2.0-RELEASE</a></li>
+                <li><a href="../2.1/index.html">2.1-RELEASE</a></li>
+                <li><a href="../2.2/index.html">2.2-RELEASE</a></li>
+                <li><a href="../3.0/index.html">3.0-RELEASE</a></li>
+                <li><a href="../3.1/index.html">3.1-RELEASE</a></li>
+                <li><a href="../3.2/index.html">3.2-RELEASE</a></li>
+                <li><a href="../4.0/index.html">4.0-RELEASE</a></li>
+            </ul>
+        </div>
+
+        <h3>(MM/DD/2026) MidnightBSD 4.1</h3>
+
+        <p>I'm happy to announce the availability of MidnightBSD 4.1 for amd64, i386, arm64 and riscv64 (TODO: confirm architectures shipped).</p>
+
+        <p>This release includes a large number of security fixes, updates to third-party software, a new optional init system (prowld), a new
+        version of the mport package manager, age verification support, and a new default desktop choice in firstboot.
+        Support for the legacy MIPS, PowerPC and sparc64 architectures has been removed.</p>
+
+        <h4>Upgrade Process</h4>
+
+        <p>Fetch MidnightBSD from git via github.com/midnightbsd/src.git   (assumes you don't have /usr/src populated)</p>
+
+        <p><code>git clone -b stable/4.1 https://github.com/MidnightBSD/src.git</code></p>
+
+        <p>If you already have a 4.0 checkout, <code>git fetch; git checkout stable/4.1</code></p>
+
+        <p>
+        <code>cd /usr/src; make -j4 clean buildworld buildkernel;<br>
+        choose one of etcupdate or mergemaster -p<br>
+        make installkernel<br>
+            reboot</code>
+        </p>
+
+        <p>(if it works OK, login and go to /usr/src)<br>
+            <code>make installworld<br>
+        choose one of etcupdate or mergemaster -iU</code>
+        </p>
+
+        <p>Update installed mports/packages<br>
+        <code>mport index<br>mport clean<br>mport upgrade</code>
+        </p>
+
+        <p>Remove old libraries and programs from the base. This is required in 4.1: the trust store was regenerated and lesskey(1) was removed.</p>
+        <p><code>cd /usr/src/; make check-old; make delete-old; make delete-old-libs; certctl rehash</code></p>
+
+        <p>The struct socket layout changed in this release (__MidnightBSD_version 401004). Rebuild all kernel modules, including those from mports, and reboot.</p>
+
+        <h4>Security Fixes</h4>
+
+        <p>Many security issues were fixed since 4.0. See the advisories at <a href="../../security/">midnightbsd.org/security</a> and UPDATING for details. Highlights:</p>
+
+        <h5>Kernel</h5>
+        <ul>
+        <li>tmpfs setgid (CVE-2026-127749), TCP urgent data on read-only mbufs (CVE-2026-127748), vfs O_CREAT|O_DIRECTORY access check (CVE-2026-127746), fdescfs truncation (CVE-2026-127745), largepage VM mappings (CVE-2026-127744)</li>
+        <li>kqueue timer knote use after free (CVE-2026-101320), freebsd32 control messages (CVE-2026-101321), listen(2) socket races, netlink heap overflow (CVE-2026-127747)</li>
+        <li>NFSv4 DELEGRETURN use after free (CVE-2026-101317), ipsec AES-CTR/AES-GCM IV reuse (CVE-2026-101318), PF_KEY address length validation</li>
+        <li>ktls memory disclosure and remote denial of service (CVE-2026-101313, CVE-2026-101302)</li>
+        <li>Jail escapes and isolation bypasses: FD_RESOLVE_BENEATH (CVE-2026-101304/5/6), IPv6 UDP loopback (CVE-2026-101303), unlinkat AT_RESOLVE_BENEATH (CVE-2026-49421)</li>
+        <li>sound(4) races and use after free (CVE-2026-127741, CVE-2026-101308, CVE-2026-58091), sysvsem (CVE-2026-58098), posixshm (CVE-2026-58094, 49427, 49428), tty TIOCSCTTY (CVE-2026-58093), hwpmc (CVE-2026-58089), wg(4) MAC validation (CVE-2026-58085)</li>
+        <li>linux(4) execve memory corruption (CVE-2026-127757); bhyve guest-triggerable bugs and vmm TSC_AUX (CVE-2026-101319)</li>
+        <li>ZFS (CVE-2026-49429/30/31), device pager, audit, procfs execve race, RACK TCP, multicast source filter, ASLR bypass via procctl, capsicum sigqueue</li>
+        <li>Memory protection keys, TIOCNOTTY and mmap(2) fixes from FreeBSD advisories.</li>
+        <li>ocs_fc(4): /dev/ocsN is now root:wheel mode 0600 and ioctls require root.</li>
+        </ul>
+
+        <h5>Userland</h5>
+        <ul>
+        <li>bsnmpd: SNMPv3 authentication/VACM bypasses and buffer overflow (CVE-2026-127742/3), remote DoS (CVE-2026-127756)</li>
+        <li>pam_xdg: arbitrary file deletion via symlink race (CVE-2026-127761)</li>
+        <li>ppp(8) (CVE-2026-58095/6/7), iconv (CVE-2026-58081/2), libalias RTSP (CVE-2026-49420), rpcinfo (CVE-2026-16277, 16461), tftp/tftpd, hastd, dhclient, rtsold, ipfw tcp-setmss, spellprog, wall, w, ident, asa and other hardening fixes</li>
+        </ul>
+
+        <h4>Third-party software updates</h4>
+        <ul>
+        <li>OpenSSL 3.5.10 (from 1.1.1), OpenSSH 10.6p2, libarchive 3.8.11, expat 2.11.0, xz 5.8.5, zstd 1.6.0, zlib 1.4, libpcap 1.10.7, tcpdump 4.99.6, unbound 1.26.2, ldns 1.9.2, wpa_supplicant/hostapd 2.12, sqlite3 3.54.1, file 5.48, ncurses 6.6, tcsh 6.24.16, less 710, nvi 2.2.1, tnftp 20260211, libsodium 1.0.22 (kernel), bc 7.1.0, lua 5.4.7, tzdata 2026f / tzcode 2026f, device-tree from Linux 5.10, NSS 3.131.1 root certificates</li>
+        </ul>
+
+        <h4>Bug Fixes and new features</h4>
+
+        <h5>Mport package manager</h5>
+        <p>Updated mport to 2.8.8 (from 2.7.x).</p>
+        <p>Packages now record provided and required shared libraries, which are checked on install. Version comparison follows pkg(8) ordering.
+        Non-root users can run inspection commands (search, query, info, list, stats). Package annotations including age restrictions now work.
+        Added aarch64 and riscv64 architectures. mport add gains -l, mport version can compare with the index or ports tree, and there are many transaction, rollback, TOCTOU and memory safety fixes.</p>
+
+        <h5>prowld init system (optional)</h5>
+        <p>prowld(8), prowlctl(8) and prowl-generator are new. prowld is a service manager that can run as process 1 using native unit files with rc.d fallback.
+        init(8) remains the default; set init_path="/sbin/prowld" in /boot/loader.conf to try prowld. It is considered experimental in this release.
+        Unit files, drop-ins and rc.d scripts must be root-owned and not group/other writable. Masks are stored in /etc/prowld/masks.d.</p>
+
+        <h5>Desktop and installer</h5>
+        <p>firstboot now asks which desktop to use: MidnightBSD Workspace (x11-wm/midnight-wm, the new default), Xfce, Cinnamon, MATE, GNOME, KDE Plasma, or GNUstep with Window Maker. GNOME enables gdm instead of mlogind.
+        Copy /usr/share/skel/dot.xinitrc to ~/.xinitrc to pick up the new sessions.</p>
+        <p>bsdinstall now offers a DNS provider selection during network setup. DVD installs include mport packages. xdm and console logins provide XDG_RUNTIME_DIR through the new pam_xdg(8) module (run etcupdate/mergemaster).</p>
+
+        <h5>Age verification</h5>
+        <p>aged(8) and agectl(8) provide age verification for CA/CO/IL requirements, integrated with adduser, mport age restrictions and new libutil agev_* functions.</p>
+
+        <h5>Miscellaneous Changes</h5>
+        <ul>
+        <li>Removed MIPS, PowerPC and sparc64 support. Supported architectures: amd64, arm, arm64, i386, riscv.</li>
+        <li>lesskey(1) removed; less reads lesskey files directly.</li>
+        <li>sqlite3(1) shell gains .archive, .session and libedit history.</li>
+        <li>pwait(1) -r/-p, ps(1) -D, timeout(1) -v and signal forwarding, ls(1) -g, date(1) -z, nanoseconds and GNU -d compatibility, cat(1) -A, time(1) -f, daemon(8) -o supervision, lpd -F and timeout, ee(1) unicode support, midnightbsd-version jail support. pwait -r needs the new kqueue NOTE_REAP event (new kernel).</li>
+        <li>pidfile_signal added to libutil; missing libutil MLINKs added.</li>
+        <li>Linux compatibility: termios2 ioctls, additional syscalls, rtld honors FreeBSD no-init notes.</li>
+        <li>mmap(2) and related documentation improvements; many manual page syncs from FreeBSD stable/14.</li>
+        <li>ftp(1) rejects PASV replies naming a different address.</li>
+        <li>ca_root_nss: emSign roots distrusted; run "certctl rehash" after installworld and update security/ca_root_nss to 3.131.1.</li>
+        <li>tzdata: Cuba stays on daylight time through 2027-11-07; Manitoba, Northwest Territories, BC, Alberta, Morocco changes.</li>
+        <li>tcsh: <code>:q</code> no longer preserves empty arguments; use <code>:Q</code>.</li>
+        <li>batt(8): sysctl hardening and AC line status fixes. iichid: improved device power handling for touchpads such as those on Framework laptops.</li>
+        <li>Added experimental amdcppc(4) module for AMD CPPC frequency scaling on Zen 2 and newer.</li>
+        <li>The src.conf at the top of the source tree is used when SRCCONF is unset.</li>
+        <li>Added the Spleen console font.</li>
+        <li>find(1) gains -printf, -fprint, -fprint0, -xattr and -xattrname (from FreeBSD 15).</li>
+        <li>lpd(8) gains a timeout option and -F to stay in the foreground; daemon(8) gains an output file mode option and -o; syslogd can be killed in the foreground.</li>
+        <li>libfetch skips unsupported protocols, fails when interrupted while connecting and restores timeouts; cp(1) handles EINTR.</li>
+        <li>OpenNTPD updated to 7.9p1; rc.d/rpcbind now requires rdate rather than ntpdate.</li>
+        <li>linux(4): xattr syscalls, additional syscall compatibility, epoll_pwait signal mask fix, AT_SECURE handling, lindebugfs sync with FreeBSD 14.</li>
+        <li>evdev event codes synced with Linux 6.18; libusb reacts to devd USB notifications.</li>
+        <li>The kernel reads MidnightBSD ABI and feature control notes from ELF images (imgact_elf).</li>
+        <li>ipfilter stages and validates rules before replacing the active set; pf fixes rule hashing for address ranges and SCTP.</li>
+        <li>atf and kyua gain require.kmods; the kyua test suite runs per architecture in CI.</li>
+        <li>bsd.lib.mk replaces shared libraries atomically when relinking; libzstd installs zstd_errors.h.</li>
+        <li>newfs and tunefs refuse to combine GEOM journaling with soft updates.</li>
+        <li>Removed bsdstats, the unused Serf and IPFilter snapshots and unused contrib/libevent sources. DSA support (ssh-dss) is gone with OpenSSH 10.</li>
+        <li>OpenSSL is now the 3.x series, a major upgrade from 1.1.1. Engines install in engines-3 and the old 1.1.1 shared libraries are removed (run make delete-old-libs). Third-party software and mports built against 1.1.1 must be rebuilt and may need source changes for deprecated APIs; some may require OPENSSL_API_COMPAT.</li>
+        <li>New AI_POLICY.md, DCO.md and EULA files document contribution and licensing terms.</li>
+        </ul>
+
+        <h5>Hardware</h5>
+        <ul>
+        <li>ice(4) updated to 1.3.41.0.</li>
+        <li>atlantic(4) gains Aquantia AQ2 support.</li>
+        <li>ena(4) updated to 2.8.2; ahci(4) Marvell 9128 ID 0x91a3 added; mfi(4)/mrsas(4) print driver versions consistently.</li>
+        <li>qlnxe(4) overhaul of multicast, promiscuous and ioctl handling; e1000 longer flow control pause time on PCH2 and newer.</li>
+        <li>iwm(4) receive ring fix; LinuxKPI/net80211 RSSI conversion fix for wpa_supplicant.</li>
+        <li>arm64: removed an unsound per-CPU optimisation; loader.efi translates the entry point after bi_load.</li>
+        </ul>
+
+        <h4>Known Issues</h4>
+
+        <p>TODO: add known issues discovered during release testing.</p>
+
+    </div>
+    <!--#include virtual="/footer.html"-->
+</body>
+</html>
