@@ -71,7 +71,7 @@
 
         <h3>(12/12/2026) MidnightBSD 4.1</h3>
 
-        <p>I'm happy to announce the availability of MidnightBSD 4.1 for amd64, i386, arm64 and riscv64 (TODO: confirm architectures shipped).</p>
+        <p>I'm happy to announce the availability of MidnightBSD 4.1 for amd64 and i386.</p>
 
         <p>This release includes a large number of security fixes, updates to third-party software, a new optional init system (prowld), a new
         version of the mport package manager, age verification support, and a new default desktop choice in firstboot.
@@ -203,6 +203,10 @@
         <h4>Known Issues</h4>
 
         <p>DVD pakages sometimes don't install all selections on the i386 dvd.</p>
+
+	<p>There is no aarch64 or riscv release.  We are testing both for 4.2 and there are snapshots available for those interested.</p>
+
+	<p>There was a late breaking security advisory in unbound that was not patched at the time of release.  We'll be doing a follow up release when possible.  We recommend you do not use the base system unbound and install the latest from mports instead.</p>
 
     </div>
     <!--#include virtual="/footer.html"-->
